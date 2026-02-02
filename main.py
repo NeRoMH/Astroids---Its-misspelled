@@ -3,6 +3,7 @@ import sys
 import pygame
 
 from logger import log_state
+from logger import log_event
 
 from constants import SCREEN_HEIGHT, SCREEN_WIDTH
 
@@ -11,8 +12,6 @@ from player import Player
 from asteroid import Asteroid
 
 from asteroidfield import AsteroidField
-
-from logger import log_event
 
 from circleshape import CircleShape
 
@@ -25,7 +24,7 @@ def main():
     asteroids = pygame.sprite.Group()
     shots = pygame.sprite.Group()
     Player.containers = (updatable, drawable)
-    AsteroidField.containers = (updatable)
+    AsteroidField.containers = (updatable,)
     Asteroid.containers = (updatable, drawable, asteroids)
     Shot.containers = (updatable, drawable, shots)
     asteroid_field = AsteroidField()
@@ -47,6 +46,11 @@ def main():
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
+            for shot in shots:
+                if shot.collides_with(danger):
+                    log_event("asteroid_shot")
+                    danger.split()
+                    shot.kill()
         pygame.display.flip()
         dt = clock.tick(60) / 1000
     print("Starting Asteroids with pygame version: 2.6.1")
